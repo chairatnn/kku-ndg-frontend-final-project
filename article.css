@@ -1,0 +1,52 @@
+/* ตกแต่งพื้นฐาน */
+body {
+    background-color: #f8f9fa;
+    padding-bottom: 100px; /* กัน Footer ทับเนื้อหา */
+}
+
+/* ปรับแต่ง Card บทความ */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+
+/* ปรับแต่ง Sidebar */
+.sidebar-card {
+    top: 20px;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.card-header {
+    padding: 1.2rem;
+}
+
+/* รายการบทความที่เซฟไว้ */
+#savedList .list-group-item {
+    font-size: 0.9rem;
+    padding: 1rem;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+#savedList .list-group-item:hover {
+    background-color: #fdfdfd;
+}
+
+/* ปุ่มลบกากบาท */
+.btn-remove {
+    color: #ced4da;
+    transition: color 0.2s;
+}
+
+.btn-remove:hover {
+    color: #dc3545;
+}
+
+/* Footer Shadow */
+footer {
+    box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
+}
