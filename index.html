@@ -3,89 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Reading List 📚 | บทความสำหรับนักพัฒนา</title>
-    <!-- Bootstrap 5 CSS -->
+    <title>My Reading List 📚</title>
+    
+    <!-- Bootstrap 5 CSS สำหรับจัดโครงสร้าง Layout -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome สำหรับไอคอน -->
+    
+    <!-- Font Awesome สำหรับไอคอนต่างๆ -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            background-color: #f4f7f6;
-            padding-bottom: 100px; /* เว้นที่ให้ Footer fixed-bottom */
-        }
-        .card {
-            transition: transform 0.2s;
-        }
-        .card:hover {
-            transform: translateY(-5px);
-        }
-        .navbar-brand {
-            letter-spacing: 1px;
-        }
-        #savedList .list-group-item {
-            transition: background-color 0.2s;
-        }
-        #savedList .list-group-item:hover {
-            background-color: #f8f9fa;
-        }
-    </style>
+    
+    <!-- [การเชื่อมโยงที่ 1] ดึงสไตล์จากไฟล์ article.css -->
+    <link rel="stylesheet" href="article.css">
 </head>
 <body>
 
-    <!-- 1. แถบเมนูด้านบน (Header & Navbar) -->
+    <!-- แถบเมนูด้านบน (Navigation Bar) -->
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
             <div class="container">
-                <a class="navbar-brand fw-bold" href="#"><i class="fas fa-book-reader me-2 text-primary"></i> Dev Article Hub</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item"><a class="nav-link active" href="#">หน้าแรก</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#">บทความทั้งหมด</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#">ติดต่อเรา</a></li>
-                    </ul>
-                </div>
+                <a class="navbar-brand fw-bold" href="#">
+                    <i class="fas fa-book-reader me-2 text-primary"></i> KKU Article Hub
+                </a>
             </div>
         </nav>
     </header>
 
-    <!-- 2. พื้นที่เนื้อหาทั้งหมด -->
+    <!-- พื้นที่แสดงเนื้อหา (Main Content) -->
     <div class="container my-5">
         <div class="row g-4">
             
-            <!-- ฝั่งซ้าย (Main) สำหรับแสดงบทความ -->
+            <!-- ส่วนซ้าย: รายการบทความที่ดึงมาจาก API -->
             <main class="col-md-8">
-                <h4 class="fw-bold mb-4 border-start border-4 border-primary ps-3">บทความล่าสุด</h4>
+                <h4 class="fw-bold mb-4 border-start border-4 border-primary ps-3">
+                    บทความแนะนำสำหรับคุณ
+                </h4>
                 
-                <!-- กล่องเปล่าที่รอรับบทความจาก JavaScript -->
+                <!-- กล่องนี้จะถูกแทนที่ด้วยข้อมูลจาก article.js -->
                 <div id="articleContainer" class="row g-3">
                     <div class="col-12 text-center text-muted py-5">
                         <div class="spinner-border text-primary mb-2" role="status"></div>
-                        <p>กำลังโหลดข้อมูลบทความจากเซิร์ฟเวอร์...</p>
+                        <p>กำลังเชื่อมต่อฐานข้อมูลบทความ...</p>
                     </div>
                 </div>
             </main>
 
-            <!-- 3. แถบด้านข้าง (Aside & Sidebar) สำหรับบทความที่บันทึก -->
+            <!-- ส่วนขวา: รายการที่ผู้ใช้บันทึกไว้ (Sidebar) -->
             <aside class="col-md-4">
-                <div class="card border-0 shadow-sm bg-white sticky-top" style="top: 20px; z-index: 100;">
-                    <div class="card-header bg-primary text-white fw-bold d-flex justify-content-between align-items-center py-3">
-                        <span><i class="fas fa-thumbtack me-2"></i>บทความที่บันทึก</span>
+                <div class="card border-0 shadow-sm bg-white sticky-top sidebar-card" style="top: 20px;">
+                    <div class="card-header bg-primary text-white fw-bold d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-bookmark me-2"></i> รายการที่บันทึก</span>
                         <span id="saveCount" class="badge bg-white text-primary rounded-pill">0</span>
                     </div>
                     <div class="card-body p-0">
-                        <!-- กล่องเปล่าที่รอรับบทความที่บันทึกไว้ -->
-                        <div id="savedList" class="list-group list-group-flush">
-                            <div class="text-muted small text-center p-4">
-                                <i class="fas fa-folder-open mb-2 d-block fs-4 opacity-50"></i>
-                                ยังไม่มีบทความที่บันทึกไว้
-                            </div>
+                        <!-- รายการย่อยจะถูกสร้างขึ้นในส่วนนี้ผ่านฟังก์ชัน loadSavedArticles() -->
+                        <div id="savedList" class="list-group list-group-flush mb-0">
+                            <div class="text-muted small text-center p-4">ยังไม่ได้บันทึกบทความใดๆ</div>
                         </div>
                         <div class="p-3">
                             <button id="btnClear" class="btn btn-outline-danger btn-sm w-100 fw-bold">
-                                <i class="fas fa-trash-alt me-2"></i>ล้างรายการทั้งหมด
+                                <i class="fas fa-trash-alt me-1"></i> ล้างรายการทั้งหมด
                             </button>
                         </div>
                     </div>
@@ -95,149 +70,16 @@
         </div>
     </div>
 
-    <!-- 4. ส่วนท้าย (Footer) -->
-    <footer class="bg-dark text-white text-center py-4 fixed-bottom mt-5 shadow-lg">
-        <div class="container">
-            <small>&copy; 2026 My Reading List. All rights reserved. | <i class="fas fa-code"></i> Developed for HR Dept.</small>
-        </div>
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <small>&copy; 2026 KKU Library System. All rights reserved.</small>
     </footer>
 
-    <!-- Bootstrap Bundle with Popper -->
+    <!-- Bootstrap Bundle JS (รวม Popper ในตัว) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script>
-        // --- ส่วนประกอบ JavaScript ---
-
-        // ประกาศตัวแปรและ URL API
-        const articleContainer = document.getElementById('articleContainer');
-        const savedList = document.getElementById('savedList');
-        const btnClear = document.getElementById('btnClear');
-        const saveCountBadge = document.getElementById('saveCount');
-        const API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=6";
-
-        // ฟังก์ชัน 1: ดึงบทความจาก API
-        async function fetchArticles() {
-            try {
-                const response = await fetch(API_URL);
-                const articles = await response.json();
-                
-                displayArticles(articles);
-            } catch (error) {
-                articleContainer.innerHTML = `<div class="alert alert-danger">❌ ไม่สามารถดึงข้อมูลได้: ${error.message}</div>`;
-            }
-        }
-
-        // ฟังก์ชันแสดงผลบทความลงใน Main Content
-        function displayArticles(articles) {
-            articleContainer.innerHTML = ""; // ล้างหน้าจอ
-            
-            articles.forEach(article => {
-                // ตัดเนื้อหาให้เหลือแค่ 80 ตัวอักษร
-                const shortBody = article.body.length > 80 
-                    ? article.body.substring(0, 80) + "..." 
-                    : article.body;
-
-                const cardHtml = `
-                    <div class="col-md-6">
-                        <div class="card h-100 border-0 shadow-sm rounded-4">
-                            <div class="card-body d-flex flex-column">
-                                <span class="badge bg-secondary mb-2 align-self-start">ID: ${article.id}</span>
-                                <h5 class="card-title fw-bold text-dark">${article.title}</h5>
-                                <p class="card-text text-muted small flex-grow-1">${shortBody}</p>
-                                <button class="btn btn-primary w-100 mt-3 rounded-pill fw-bold" 
-                                    onclick="saveArticle(${article.id}, '${article.title.replace(/'/g, "\\'")}')">
-                                    <i class="far fa-bookmark me-2"></i>บันทึกไว้อ่านทีหลัง
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                articleContainer.insertAdjacentHTML('beforeend', cardHtml);
-            });
-        }
-
-        // ฟังก์ชัน 2: บันทึกบทความลง LocalStorage
-        function saveArticle(id, title) {
-            // 2.1 อ่านข้อมูลเก่า (ถ้าไม่มีให้เป็น Array ว่าง)
-            let savedArticles = JSON.parse(localStorage.getItem('myReadingList')) || [];
-
-            // 2.2 ตรวจสอบข้อมูลซ้ำ
-            if (savedArticles.some(item => item.id === id)) {
-                showToast("บทความนี้ถูกบันทึกไว้แล้ว!", "warning");
-                return;
-            }
-
-            // 2.3 เพิ่มข้อมูลใหม่และ Save
-            savedArticles.push({ id, title });
-            localStorage.setItem('myReadingList', JSON.stringify(savedArticles));
-
-            // 2.4 อัปเดตหน้าจอ
-            loadSavedArticles();
-            showToast("บันทึกบทความเรียบร้อยแล้ว", "success");
-        }
-
-        // ฟังก์ชัน 3: โหลดบทความที่บันทึกมาแสดงในฝั่งขวา
-        function loadSavedArticles() {
-            const savedArticles = JSON.parse(localStorage.getItem('myReadingList')) || [];
-            saveCountBadge.innerText = savedArticles.length;
-
-            // 3.2 เช็คกรณีไม่มีข้อมูล
-            if (savedArticles.length === 0) {
-                savedList.innerHTML = `<div class="text-muted small text-center p-4">ยังไม่มีบทความที่บันทึกไว้</div>`;
-                return;
-            }
-
-            // 3.3 สร้าง HTML List
-            savedList.innerHTML = savedArticles.map(article => `
-                <div class="list-group-item d-flex justify-content-between align-items-center py-3 border-bottom border-light">
-                    <div class="pe-2">
-                        <small class="text-primary fw-bold d-block mb-1">Article #${article.id}</small>
-                        <span class="small fw-medium text-dark">${article.title}</span>
-                    </div>
-                    <button class="btn btn-link text-danger p-0 ms-2" onclick="removeArticle(${article.id})">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        // ฟังก์ชัน 4: ลบทีละอัน
-        function removeArticle(id) {
-            let savedArticles = JSON.parse(localStorage.getItem('myReadingList')) || [];
-            
-            // 4.3 กรองเอาตัวที่ id ไม่ตรงเก็บไว้
-            savedArticles = savedArticles.filter(item => item.id !== id);
-            
-            // 4.4 Save ทับและอัปเดตหน้าจอ
-            localStorage.setItem('myReadingList', JSON.stringify(savedArticles));
-            loadSavedArticles();
-        }
-
-        // ฟังก์ชัน 5: ปุ่มล้างรายการทั้งหมด
-        btnClear.addEventListener('click', () => {
-            const savedArticles = JSON.parse(localStorage.getItem('myReadingList')) || [];
-            if (savedArticles.length === 0) return;
-
-            if (confirm("ต้องการลบรายการที่บันทึกไว้ทั้งหมดใช่หรือไม่?")) {
-                localStorage.removeItem('myReadingList');
-                loadSavedArticles();
-            }
-        });
-
-        // ฟังก์ชันเสริมสำหรับแสดงแจ้งเตือนแบบง่าย (แทน alert)
-        function showToast(message, type) {
-            console.log(`${type}: ${message}`);
-            // ในที่นี้ใช้การเตือนแบบพื้นฐานเพื่อความง่าย
-            if(type === "warning") {
-                alert(message);
-            }
-        }
-
-        // เรียกใช้ฟังก์ชันเมื่อเปิดหน้าเว็บ
-        window.onload = () => {
-            fetchArticles();
-            loadSavedArticles();
-        };
-    </script>
+    <!-- [การเชื่อมโยงที่ 2] ดึงตรรกะการทำงานจากไฟล์ article.js -->
+    <!-- หมายเหตุ: วางไว้ท้ายสุดเพื่อให้มั่นใจว่าหน้าเว็บ (DOM) โหลดเสร็จก่อนเริ่มทำงาน -->
+    <script src="article.js"></script>
 </body>
 </html>

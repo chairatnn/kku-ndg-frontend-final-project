@@ -1,113 +1,109 @@
-// --- ประกาศตัวแปรและ URL สำหรับดึงข้อมูล ---
+/**
+ * article.js - เวอร์ชันแก้ไขปัญหารูปภาพไม่แสดง (Image Fallback)
+ */
+
 const articleContainer = document.getElementById('articleContainer');
 const savedList = document.getElementById('savedList');
-const btnClear = document.getElementById('btnClear');
 const saveCountBadge = document.getElementById('saveCount');
-const API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=6";
 
-// ฟังก์ชัน 1: ไปขอดึงบทความ
+const API_URL = "https://dev.to/api/articles?per_page=10";
+
+// ฟังก์ชันดึงบทความ
 async function fetchArticles() {
     try {
-        // 1.1 ดึงข้อมูลจาก API แล้วแปลงผลลัพธ์เป็น JSON
         const response = await fetch(API_URL);
         const articles = await response.json();
-        
-        // 1.2 วนลูปสร้าง HTML ของแต่ละบทความ
-        articleContainer.innerHTML = ""; // ล้าง Loading text
-        articles.forEach(article => {
-            const shortBody = article.body.length > 80 
-                ? article.body.substring(0, 80) + "..." 
-                : article.body;
+        renderArticles(articles);
+    } catch (error) {
+        console.error("Fetch Error:", error);
+    }
+}
 
-            const card = `
-                <div class="col-md-6">
-                    <div class="card h-100 border-0 shadow-sm rounded-3">
-                        <div class="card-body">
-                            <h5 class="card-title fw-bold">${article.title}</h5>
-                            <p class="card-text text-muted small">${shortBody}</p>
-                            <button class="btn btn-primary btn-sm w-100 mt-2 fw-bold" 
-                                onclick="saveToReadLater(${article.id}, '${article.title.replace(/'/g, "\\'")}')">
-                                <i class="far fa-bookmark me-1"></i> บันทึกไว้อ่านทีหลัง
+// ฟังก์ชันแสดงผลการ์ดบทความ
+function renderArticles(articles) {
+    articleContainer.innerHTML = ""; 
+    
+    articles.forEach(article => {
+        // --- ส่วนการจัดการรูปภาพ (สำคัญ) ---
+        // 1. ลองดึง cover_image (รูปใหญ่) 
+        // 2. ถ้าไม่มี ให้ลองดึง social_image (รูปสำหรับแชร์)
+        // 3. ถ้าไม่มีทั้งคู่ ให้ใช้รูป Placeholder ที่เราเตรียมไว้
+        const imageSrc = article.cover_image || 
+                         article.social_image || 
+                         'https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?q=80&w=500&auto=format&fit=crop'; 
+
+        const rawDescription = article.description || "";
+        const shortBody = rawDescription.length > 80 
+            ? rawDescription.substring(0, 80) + "..." 
+            : rawDescription || "คลิกเพื่ออ่านรายละเอียดเพิ่มเติมของบทความนี้";
+
+        const card = `
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden article-card">
+                    <!-- ใช้ onerror เพื่อกันเหนียว หาก URL รูปที่ได้มาเข้าถึงไม่ได้ ให้เปลี่ยนเป็นรูปสำรองทันที -->
+                    <img src="${imageSrc}" 
+                         class="card-img-top" 
+                         alt="article cover" 
+                         style="height: 180px; object-fit: cover;"
+                         onerror="this.src='https://via.placeholder.com/400x200?text=KKU+Library+Hub'">
+                    
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                ${article.tag_list[0] || 'Technology'}
+                            </span>
+                        </div>
+                        <h6 class="card-title fw-bold text-dark mb-2">${article.title || 'Untitled'}</h6>
+                        <p class="card-text text-muted small flex-grow-1">${shortBody}</p>
+                        
+                        <div class="d-flex gap-2 mt-3">
+                            <a href="${article.url}" target="_blank" class="btn btn-outline-dark btn-sm flex-grow-1">อ่านต่อ</a>
+                            <button class="btn btn-primary btn-sm px-3" 
+                                onclick="saveArticle(${article.id}, '${(article.title || "Untitled").replace(/'/g, "\\'")}')">
+                                <i class="fas fa-plus"></i>
                             </button>
                         </div>
                     </div>
                 </div>
-            `;
-            // 1.3 นำไปแปะบนหน้าจอ
-            articleContainer.insertAdjacentHTML('beforeend', card);
-        });
-    } catch (error) {
-        articleContainer.innerHTML = `<div class="text-danger text-center w-100">เกิดข้อผิดพลาดในการโหลดข้อมูล</div>`;
-        console.error("Error fetching articles:", error);
-    }
+            </div>
+        `;
+        articleContainer.insertAdjacentHTML('beforeend', card);
+    });
 }
 
-// ฟังก์ชัน 2: บันทึกบทความ
-function saveToReadLater(id, title) {
-    // 2.1 อ่านข้อมูลเก่าออกมาก่อน (ถ้าไม่มีให้เป็น Array ว่าง [])
+// ส่วนของ LocalStorage (เหมือนเดิม)
+function saveArticle(id, title) {
     let saved = JSON.parse(localStorage.getItem('readingList')) || [];
-
-    // 2.2 ตรวจสอบข้อมูลซ้ำ
-    if (saved.some(item => item.id === id)) {
-        alert("คุณบันทึกบทความนี้ไปแล้ว!");
-        return;
-    }
-
-    // 2.3 เอาของใหม่ใส่เข้า Array แล้ว Save ทับลงใน localStorage
+    if (saved.some(item => item.id === id)) return;
     saved.push({ id, title });
     localStorage.setItem('readingList', JSON.stringify(saved));
-
-    // 2.4 สั่งอัปเดตหน้าจอฝั่งขวา
     loadSavedArticles();
 }
 
-// ฟังก์ชัน 3: ดึงบทความที่เซฟไว้ มาแสดงในฝั่งขวา
 function loadSavedArticles() {
-    // 3.1 อ่านข้อมูลจาก localStorage ออกมา
     const saved = JSON.parse(localStorage.getItem('readingList')) || [];
     saveCountBadge.innerText = saved.length;
-
-    // 3.2 ถ้าไม่มีข้อมูลเลย ให้แสดงข้อความ
     if (saved.length === 0) {
-        savedList.innerHTML = `<div class="text-muted small text-center p-4">ยังไม่มีบทความที่บันทึกไว้</div>`;
+        savedList.innerHTML = `<div class="text-muted small text-center p-4">ไม่มีรายการที่บันทึก</div>`;
         return;
     }
-
-    // 3.3 ถ้ามีข้อมูล ให้สร้าง HTML List Group
     savedList.innerHTML = saved.map(item => `
-        <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div class="list-group-item d-flex justify-content-between align-items-center border-0 border-bottom py-2">
             <span class="small text-truncate me-2">${item.title}</span>
-            <button class="btn btn-link btn-sm btn-remove" onclick="removeOne(${item.id})">
+            <button class="btn btn-link btn-sm text-danger p-0" onclick="removeArticle(${item.id})">
                 <i class="fas fa-times"></i>
             </button>
         </div>
     `).join('');
 }
 
-// ฟังก์ชัน 4: ลบทีละอัน
-function removeOne(id) {
-    // 4.2 อ่านข้อมูลออกมา
+function removeArticle(id) {
     let saved = JSON.parse(localStorage.getItem('readingList')) || [];
-    
-    // 4.3 กรองเอาเฉพาะตัวที่ id ไม่ตรง
     saved = saved.filter(item => item.id !== id);
-    
-    // 4.4 Save กลับลงไปใหม่ และอัปเดตหน้าจอ
     localStorage.setItem('readingList', JSON.stringify(saved));
     loadSavedArticles();
 }
 
-// ฟังก์ชัน 5: ปุ่มล้างรายการทั้งหมด
-btnClear.addEventListener('click', () => {
-    // 5.1 แสดง confirm ถาม
-    if (confirm("คุณต้องการล้างรายการทั้งหมดใช่หรือไม่?")) {
-        // 5.2 ลบข้อมูลใน localStorage ทิ้งทั้งหมด
-        localStorage.removeItem('readingList');
-        loadSavedArticles();
-    }
-});
-
-// เรียกใช้ฟังก์ชัน สั่งให้โหลดบทความและรายการโปรดทันทีที่เปิดเว็บ
 window.onload = () => {
     fetchArticles();
     loadSavedArticles();
